@@ -895,8 +895,8 @@ setInterval(caricaOraFurba, 5 * 60000);
   <div class="cart-footer" id="cartFooter" style="display:none">
     <button class="btn-aggiungi-altro" onclick="chiudiCarrello();mostraOrdine()">+ Aggiungi un altro articolo</button>
 
-    <!-- ── MODALITÀ CONSEGNA ── -->
-    <div style="margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border)">
+    <!-- ── MODALITÀ CONSEGNA ── (nascosta nov 2026: consegna a domicilio non attiva, solo ritiro in negozio. Per riattivarla togliere display:none) -->
+    <div id="modalitaConsegnaWrap" style="display:none;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border)">
       <div class="df-label" style="margin-bottom:8px">Come vuoi ricevere l'ordine?</div>
       <div class="delivery-toggle">
         <button class="dt-btn active" id="btnRitiro" onclick="setModalita('ritiro')">
