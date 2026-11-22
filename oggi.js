@@ -36,7 +36,29 @@
       nota: 'Allergens are listed under each flavour. If in doubt, ask at the counter.',
       agg: function (d) { return 'Counter updated ' + d; }, oggiAlle: function (h) { return 'today at ' + h; }, il: function (d) { return 'on ' + d; },
       vuoto: 'You can find today\u2019s flavours on the ordering page.', vedi: 'See the flavours',
-      al: { latte: 'milk', uova: 'eggs', 'frutta a guscio': 'tree nuts', soia: 'soy', arachidi: 'peanuts', sesamo: 'sesame', solfiti: 'sulphites', glutine: 'gluten', lupini: 'lupin', sedano: 'celery', senape: 'mustard', pesce: 'fish' } }
+      al: { latte: 'milk', uova: 'eggs', 'frutta a guscio': 'tree nuts', soia: 'soy', arachidi: 'peanuts', sesamo: 'sesame', solfiti: 'sulphites', glutine: 'gluten', lupini: 'lupin', sedano: 'celery', senape: 'mustard', pesce: 'fish' } },
+    es: { giorni: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'],
+      aperto: function (h) { return 'Abierto ahora, hasta las ' + h; }, apreOggi: function (h) { return 'Abre hoy a las ' + h; },
+      riapre: function (g, h) { return 'Cerrado ahora. Abre ' + g + ' a las ' + h; }, domani: 'mañana',
+      titolo: 'Los sabores de hoy',
+      conta: function (n, v) { return n + (n === 1 ? ' sabor' : ' sabores') + ' en el mostrador' + (v ? ', ' + v + (v === 1 ? ' vegano' : ' veganos') : '') + '. Todo sin gluten.'; },
+      vegan: 'vegano', offerta: 'en oferta', contiene: 'Contiene: ',
+      arriva: 'Cómo llegar', ordina: 'Pedir online', chiama: 'Llamar', dove: 'Piazza Roma 16, Frascati (Roma)',
+      nota: 'Los alérgenos se indican debajo de cada sabor. Ante cualquier duda, pregunta en el mostrador.',
+      agg: function (d) { return 'Mostrador actualizado ' + d; }, oggiAlle: function (h) { return 'hoy a las ' + h; }, il: function (d) { return 'el ' + d; },
+      vuoto: 'Los sabores de hoy están en la página de pedidos.', vedi: 'Ver los sabores',
+      al: { latte: 'leche', uova: 'huevo', 'frutta a guscio': 'frutos de cáscara', soia: 'soja', arachidi: 'cacahuetes', sesamo: 'sésamo', solfiti: 'sulfitos', glutine: 'gluten', lupini: 'altramuces', sedano: 'apio', senape: 'mostaza', pesce: 'pescado' } },
+    zh: { giorni: ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'],
+      aperto: function (h) { return '营业中，至 ' + h; }, apreOggi: function (h) { return '今天 ' + h + ' 开门'; },
+      riapre: function (g, h) { return '现在休息，' + g + ' ' + h + ' 开门'; }, domani: '明天',
+      titolo: '今日口味',
+      conta: function (n, v) { return '柜台共有 ' + n + ' 种口味' + (v ? '，其中 ' + v + ' 种纯素' : '') + '。全部无麸质。'; },
+      vegan: '纯素', offerta: '优惠', contiene: '含有：',
+      arriva: '路线', ordina: '在线订购', chiama: '致电', dove: '弗拉斯卡蒂罗马广场16号',
+      nota: '每种口味下方都标有过敏原。如有疑问，请咨询柜台。',
+      agg: function (d) { return '柜台更新于' + d; }, oggiAlle: function (h) { return '今天 ' + h; }, il: function (d) { return ' ' + d; },
+      vuoto: '今日口味请见订购页面。', vedi: '查看口味',
+      al: { latte: '牛奶', uova: '鸡蛋', 'frutta a guscio': '坚果', soia: '大豆', arachidi: '花生', sesamo: '芝麻', solfiti: '亚硫酸盐', glutine: '麸质', lupini: '羽扇豆', sedano: '芹菜', senape: '芥末', pesce: '鱼' } }
   };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // ── Lettura dei documenti pubblici di Firestore (sola lettura, nessun accesso richiesto) ──
@@ -100,8 +122,11 @@
     '.greed-oggi .go-nota{font-size:13px;color:var(--go-tenue);margin:20px 0 0}' +
     '@media(max-width:560px){.greed-oggi{border-radius:14px}.greed-oggi a.go-btn{flex:1 1 100%;text-align:center}.greed-oggi .go-dove{margin:4px 0 0;flex-basis:100%}}';
   function avvia(el) {
-    var lingua = (el.getAttribute('data-lang') || document.documentElement.lang || 'it').toLowerCase().indexOf('en') === 0 ? 'en' : 'it', T = TESTI[lingua];
-    var orari = ORARI_RISERVA, gusti = null, aggiornato = null;
+    var cod = (el.getAttribute('data-lang') || document.documentElement.lang || 'it').toLowerCase().slice(0, 2);
+    var lingua = TESTI[cod] ? cod : 'it', T = TESTI[lingua];
+    var orari = ORARI_RISERVA, gusti = null, aggiornato = null, nomi = {};
+    function nome(n) { var t = nomi[String(n).trim()]; return (t && t[lingua]) || n; }
+    var ordina = lingua === 'it' ? ORDINA : ORDINA + '?lang=' + lingua;
     if (!document.getElementById('greed-oggi-css')) { var st = document.createElement('style'); st.id = 'greed-oggi-css'; st.textContent = CSS; document.head.appendChild(st); }
     el.classList.add('greed-oggi');
     function adesso() { return window.__greedOra ? new Date(window.__greedOra) : new Date(); }
@@ -113,25 +138,26 @@
         h += '<p class="go-conta">' + esc(T.conta(attivi.length, attivi.filter(function (g) { return g.vegan; }).length)) + '</p><ul class="go-lista">';
         attivi.forEach(function (g) {
           var al = (g.al || []).map(function (a) { return T.al[String(a).toLowerCase()] || String(a).toLowerCase(); });
-          h += '<li><span class="go-nome">' + (g.e ? esc(g.e) + ' ' : '') + esc(g.n) + (g.vegan ? '<span class="go-segno go-vegan">' + T.vegan + '</span>' : '') + (g.o || g.offerta ? '<span class="go-segno go-offerta">' + T.offerta + '</span>' : '') + '</span>' +
-            (al.length ? '<span class="go-al">' + esc(T.contiene + al.join(', ')) + '</span>' : '') + '</li>';
+          h += '<li><span class="go-nome">' + (g.e ? esc(g.e) + ' ' : '') + esc(nome(g.n)) + (g.vegan ? '<span class="go-segno go-vegan">' + T.vegan + '</span>' : '') + (g.o || g.offerta ? '<span class="go-segno go-offerta">' + T.offerta + '</span>' : '') + '</span>' +
+            (al.length ? '<span class="go-al">' + esc(T.contiene + al.join(lingua === 'zh' ? '、' : ', ')) + '</span>' : '') + '</li>';
         });
         h += '</ul>';
       } else if (gusti !== null) {
         h += '<p class="go-conta">' + esc(T.vuoto) + '</p>';
       }
       h += '<div class="go-azioni"><a class="go-btn go-primo" href="' + MAPPA + '" target="_blank" rel="noopener">' + esc(T.arriva) + '</a>' +
-        '<a class="go-btn" href="' + ORDINA + '">' + esc(attivi.length ? T.ordina : T.vedi) + '</a>' +
+        '<a class="go-btn" href="' + ordina + '">' + esc(attivi.length ? T.ordina : T.vedi) + '</a>' +
         '<a class="go-btn" href="tel:' + TEL + '">' + esc(T.chiama) + '</a><span class="go-dove">' + esc(T.dove) + '</span></div>';
       if (attivi.length) {
         var quando = '';
-        if (aggiornato) { var a = oraRoma(new Date(aggiornato)), o = oraRoma(adesso()); quando = ' ' + T.agg(a.data === o.data ? T.oggiAlle(a.hm) : T.il(a.gm)) + '.'; }
+        if (aggiornato) { var a = oraRoma(new Date(aggiornato)), o = oraRoma(adesso()); quando = ' ' + T.agg(a.data === o.data ? T.oggiAlle(a.hm) : T.il(a.gm)) + (lingua === 'zh' ? '。' : '.'); }
         h += '<p class="go-nota">' + esc(T.nota + quando) + '</p>';
       }
       el.innerHTML = h;
     }
     disegna();
     leggi('orari').then(function (d) { delete d.__agg; if (GIORNI.some(function (g) { return d[g]; })) { orari = d; disegna(); } }).catch(function () {});
+    if (lingua !== 'it') leggi('gusti_tr').then(function (d) { nomi = d.voci || {}; disegna(); }).catch(function () {});
     leggi('gusti').then(function (d) { gusti = d.lista || []; aggiornato = d.__agg; disegna(); }).catch(function () { gusti = []; disegna(); });
     setInterval(disegna, 60000);   // lo stato aperto/chiuso si aggiorna da solo
   }
