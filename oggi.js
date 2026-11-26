@@ -58,7 +58,29 @@
       nota: '每种口味下方都标有过敏原。如有疑问，请咨询柜台。',
       agg: function (d) { return '柜台更新于' + d; }, oggiAlle: function (h) { return '今天 ' + h; }, il: function (d) { return ' ' + d; },
       vuoto: '今日口味请见订购页面。', vedi: '查看口味',
-      al: { latte: '牛奶', uova: '鸡蛋', 'frutta a guscio': '坚果', soia: '大豆', arachidi: '花生', sesamo: '芝麻', solfiti: '亚硫酸盐', glutine: '麸质', lupini: '羽扇豆', sedano: '芹菜', senape: '芥末', pesce: '鱼' } }
+      al: { latte: '牛奶', uova: '鸡蛋', 'frutta a guscio': '坚果', soia: '大豆', arachidi: '花生', sesamo: '芝麻', solfiti: '亚硫酸盐', glutine: '麸质', lupini: '羽扇豆', sedano: '芹菜', senape: '芥末', pesce: '鱼' } },
+    de: { giorni: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
+      aperto: function (h) { return 'Jetzt geöffnet, bis ' + h + ' Uhr'; }, apreOggi: function (h) { return 'Öffnet heute um ' + h + ' Uhr'; },
+      riapre: function (g, h) { return 'Jetzt geschlossen. Öffnet ' + g + ' um ' + h + ' Uhr'; }, domani: 'morgen',
+      titolo: 'Die Sorten von heute',
+      conta: function (n, v) { return n + (n === 1 ? ' Sorte' : ' Sorten') + ' an der Theke' + (v ? ', davon ' + v + ' vegan' : '') + '. Alles glutenfrei.'; },
+      vegan: 'vegan', offerta: 'im Angebot', contiene: 'Enthält: ',
+      arriva: 'Route planen', ordina: 'Online bestellen', chiama: 'Anrufen', dove: 'Piazza Roma 16, Frascati (Rom)',
+      nota: 'Die Allergene stehen unter jeder Sorte. Bei Fragen wenden Sie sich an die Theke.',
+      agg: function (d) { return 'Theke aktualisiert ' + d; }, oggiAlle: function (h) { return 'heute um ' + h + ' Uhr'; }, il: function (d) { return 'am ' + d; },
+      vuoto: 'Die Sorten von heute finden Sie auf der Bestellseite.', vedi: 'Sorten ansehen',
+      al: { latte: 'Milch', uova: 'Eier', 'frutta a guscio': 'Schalenfrüchte', soia: 'Soja', arachidi: 'Erdnüsse', sesamo: 'Sesam', solfiti: 'Sulfite', glutine: 'Gluten', lupini: 'Lupinen', sedano: 'Sellerie', senape: 'Senf', pesce: 'Fisch' } },
+    fr: { giorni: ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'],
+      aperto: function (h) { return 'Ouvert maintenant, jusqu’à ' + h; }, apreOggi: function (h) { return 'Ouvre aujourd’hui à ' + h; },
+      riapre: function (g, h) { return 'Fermé maintenant. Ouvre ' + g + ' à ' + h; }, domani: 'demain',
+      titolo: 'Les parfums du jour',
+      conta: function (n, v) { return n + (n === 1 ? ' parfum' : ' parfums') + ' au comptoir' + (v ? ', dont ' + v + ' vegan' : '') + '. Tout est sans gluten.'; },
+      vegan: 'vegan', offerta: 'en promo', contiene: 'Contient : ',
+      arriva: 'Itinéraire', ordina: 'Commander en ligne', chiama: 'Appeler', dove: 'Piazza Roma 16, Frascati (Rome)',
+      nota: 'Les allergènes sont indiqués sous chaque parfum. En cas de doute, demandez au comptoir.',
+      agg: function (d) { return 'Comptoir mis à jour ' + d; }, oggiAlle: function (h) { return 'aujourd’hui à ' + h; }, il: function (d) { return 'le ' + d; },
+      vuoto: 'Les parfums du jour sont sur la page de commande.', vedi: 'Voir les parfums',
+      al: { latte: 'lait', uova: 'œufs', 'frutta a guscio': 'fruits à coque', soia: 'soja', arachidi: 'arachides', sesamo: 'sésame', solfiti: 'sulfites', glutine: 'gluten', lupini: 'lupin', sedano: 'céleri', senape: 'moutarde', pesce: 'poisson' } }
   };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // ── Lettura dei documenti pubblici di Firestore (sola lettura, nessun accesso richiesto) ──
