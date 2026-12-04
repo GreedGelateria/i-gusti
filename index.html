@@ -680,6 +680,7 @@ setInterval(caricaOraFurba, 5 * 60000);
               <div class="ff"><label>Cellulare <span class="req">*</span></label><input type="tel" id="rTel" placeholder="333 000 0000" required></div>
               <div class="ff"><label>Data di nascita <span class="req">*</span></label><input type="date" id="rNascita" required></div>
               <div class="ff full"><label>Email *</label><input type="email" id="rEmail" placeholder="mario@email.it" required></div>
+              <div class="ff full"><label>Codice amico <span class="tag-opt">· se ce l'hai</span></label><input type="text" id="rInvito" maxlength="6" placeholder="Es: KL7AJ8" style="text-transform:uppercase" autocomplete="off"></div>
             </div>
             <div class="check-stack">
               <label class="chk" for="chkP">
@@ -723,6 +724,7 @@ setInterval(caricaOraFurba, 5 * 60000);
           <div class="qr-code-txt" id="qrCodeTxt"></div>
           <div id="qrCodiceAmico" style="display:none;margin:0 0 16px;padding:12px 14px;border:1.5px dashed var(--gold);border-radius:6px;font-size:13px;line-height:1.55"></div>
           <p style="font-size:12px;color:var(--cream2);margin-bottom:20px">✉️ Scrivi <b>BONUS</b> su WhatsApp per ricevere <b style="color:var(--gold)">20 punti regalo</b>! 🎁</p>
+          <div class="box-invita" style="display:none;margin:0 0 18px;padding:14px;border:1.5px solid var(--gold);border-radius:6px;font-size:13px;line-height:1.55;text-align:left"></div>
           <button class="btn-ordina-ora" onclick="mostraOrdine()">Ordina la tua vaschetta →</button>
         </div>
       </div>
@@ -734,6 +736,7 @@ setInterval(caricaOraFurba, 5 * 60000);
     <div class="conf-hd">
       <h2>Il tuo <em>ordine</em></h2>
       <p id="confSaluto"></p>
+      <div class="box-invita" style="display:none;margin:14px 0 0;padding:14px;border:1.5px solid var(--gold);border-radius:6px;font-size:13px;line-height:1.55"></div>
     </div>
 
     <!-- Step 1: Vaschetta -->
@@ -1287,7 +1290,8 @@ async function registrati(e){
 
   try{
     // Iscrizione dal server: controlla i doppioni e crea il cliente
-    const invito = sessionStorage.getItem('greed_invito') || undefined;
+    const invScritto = (document.getElementById('rInvito')?.value || '').trim().toUpperCase();
+    const invito = (/^[A-Z0-9]{6}$/.test(invScritto) ? invScritto : '') || sessionStorage.getItem('greed_invito') || undefined;
     const ris = await areaClienti({ azione:'iscrizione', nome, cognome, tel, email, nascita, marketing: mkt, invito });
     const qrCode = ris.cliente.qrCode;
     utenteLoggato = { id:ris.cliente.id, nome, cognome, tel, email, punti:0, qrCode };
@@ -1296,6 +1300,7 @@ async function registrati(e){
     mostraQRBenvenuto(nome, qrCode);
     mostraCodiceAmico(ris.cliente.codiceAmico);
     mostraUtenteNav();
+    mostraInvita();
 
   }catch(err2){
     console.error(err2);
@@ -1316,6 +1321,33 @@ function mostraCodiceAmico(codice){
     '</b><br>Online: è già inserito nel carrello, premi <i>Applica</i>. In gelateria: mostra il tuo QR alla cassa.';
   box.style.display = 'block';
   precompilaCodiceAmico(codice);
+}
+
+/* ── Invita un amico: link personale da girare su WhatsApp + codice da dire a voce ── */
+const _escI = t => String(t == null ? '' : t).replace(/[<>&"]/g, '');
+async function mostraInvita(){
+  if(!utenteLoggato || !utenteLoggato.id) return;
+  const boxes = document.querySelectorAll('.box-invita');
+  if(!boxes.length) return;
+  let r;
+  try { r = await areaClienti({ azione:'linkInvito', id: utenteLoggato.id }); } catch(e){ console.warn('Link invito:', e.message); return; }
+  const regola = r.bonusAmico
+    ? `Il tuo amico parte con <b>${r.bonusAmico} punti</b>; tu ricevi <b>${r.premioInvito} punti</b> quando torna a comprare la seconda volta.`
+    : `Il tuo amico riceve uno sconto sul primo acquisto; tu ricevi <b>${r.premioInvito} punti</b> quando compra.`;
+  const testo = `Ciao! Ti invito al Club GREED, la gelateria artigianale naturale di Frascati: punti a ogni gelato e premi. Iscriviti da qui: ${r.link}`;
+  const pp = utenteLoggato.prossimoPremio;
+  const punti = pp ? `<div style="margin-bottom:10px">⭐ Hai <b>${_escI(utenteLoggato.punti)} punti</b>: ne mancano <b>${_escI(pp.mancanti)}</b> a ${_escI(pp.nome)}.</div>` : '';
+  const html = punti + `🤝 <b>Invita un amico</b><br>${regola}<br>Il tuo codice: <b style="color:var(--gold);letter-spacing:.08em">${_escI(r.codice)}</b>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <a class="btn-auth" style="display:inline-block;width:auto;padding:9px 16px;text-decoration:none;font-size:13px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(testo)}">Invia su WhatsApp</a>
+      <button type="button" class="btn-auth" style="width:auto;padding:9px 16px;font-size:13px;background:transparent;border:1px solid var(--gold);color:var(--gold)" onclick="copiaInvito(this)" data-link="${_escI(r.link)}">Copia il link</button>
+    </div>`;
+  boxes.forEach(b => { b.innerHTML = html; b.style.display = 'block'; });
+}
+async function copiaInvito(btn){
+  const link = btn.getAttribute('data-link');
+  try { await navigator.clipboard.writeText(link); btn.textContent = 'Copiato ✓'; }
+  catch(e){ window.prompt('Copia il link:', link); }
 }
 
 /* ── QR Benvenuto ── */
@@ -1363,7 +1395,7 @@ async function login(e){
   try{
     const ris = await areaClienti({ azione:'accesso', credenziale: cred });
     const c = ris.cliente;
-    utenteLoggato = { id:c.id, nome:c.nome, cognome:c.cognome, tel:c.tel, email:c.email, punti:c.punti||0, qrCode:c.qrCode };
+    utenteLoggato = { id:c.id, nome:c.nome, cognome:c.cognome, tel:c.tel, email:c.email, punti:c.punti||0, qrCode:c.qrCode, prossimoPremio:c.prossimoPremio||null };
     sessionStorage.setItem('greed_utente', JSON.stringify(utenteLoggato));
     mostraUtenteNav();
     mostraOrdine();
@@ -1394,6 +1426,7 @@ function mostraOrdine(){
   document.getElementById('authSection').style.display='none';
   document.getElementById('configuratore').style.display='block';
   document.getElementById('confSaluto').textContent = 'Ciao ' + (utenteLoggato?.nome||'') + '! Configura la tua vaschetta e aggiungila al carrello.';
+  mostraInvita();
   document.getElementById('configuratore').scrollIntoView({behavior:'smooth'});
 }
 
@@ -2475,9 +2508,12 @@ controllaCalendario();
     const box = document.getElementById('invitoBanner');
     if (box) {
       const chi = r.nome ? `<b>${r.nome.replace(/[<>&"]/g, '')}</b> ti ha invitato` : 'Sei stato invitato';
-      box.innerHTML = `🎁 ${chi} al Club GREED!<br>Iscriviti qui sotto: ricevi il <b>${r.sconto}% sul primo acquisto</b>, online o in gelateria.`;
+      box.innerHTML = r.bonus
+        ? `🎁 ${chi} al Club GREED!<br>Iscriviti qui sotto: parti subito con <b>${r.bonus} punti</b> regalo.`
+        : `🎁 ${chi} al Club GREED!<br>Iscriviti qui sotto: ricevi il <b>${r.sconto}% sul primo acquisto</b>, online o in gelateria.`;
       box.style.display = 'block';
     }
+    const inp = document.getElementById('rInvito'); if (inp && !inp.value) inp.value = codice;
     if (!sessionStorage.getItem('greed_utente')) {
       if (typeof switchAuthTab === 'function') switchAuthTab('reg', null);
       document.getElementById('authSection')?.scrollIntoView({ behavior:'smooth', block:'start' });
